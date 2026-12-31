@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { checkCatalog } from './locket.mjs';
 
 const root = fileURLToPath(new URL('../leviethung-signed/', import.meta.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -39,6 +40,7 @@ function walk(dir = '') {
   }
 }
 walk();
+checkCatalog();
 function checkRaw(url) {
   assert(url.startsWith(raw), 'Unexpected source: ' + url);
   const file = url.slice(raw.length);
@@ -48,7 +50,8 @@ function checkRaw(url) {
 const vendor = 'vendor/sub-store/';
 const sums = read(vendor + 'SHA256SUMS').trim().split(/\r?\n/);
 assert.equal(sums.length, 3);
-const expected = ['js/Media/youtube.response.js'];
+const captions = 'js/Locket/Locket_Captions.js';
+const expected = ['js/Media/youtube.response.js', captions];
 for (const row of sums) {
   const [sum, name] = row.split('  ');
   assert(/^[\w.-]+\.min\.js$/.test(name));
@@ -62,10 +65,20 @@ for (const content of configs) {
   const paths = [...content.matchAll(/script-path=([^,\s]+)/g)].map(match => checkRaw(match[1]));
   assert.deepEqual(paths.sort(), [...expected].sort());
   assert.equal(content.match(/^youtube\.response = type=http-response,/gm)?.length, 1);
+  const rules = content.split('\n').filter(line => line.startsWith('locket.captions = '));
+  assert.equal(rules.length, 1);
+  assert(rules[0].includes('type=http-response,') && rules[0].includes('requires-body=true,'));
+  assert(rules[0].endsWith('script-path=' + raw + captions));
+  const filter = new RegExp(rules[0].match(/pattern=([^,]+),/)[1]);
+  const endpoint = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch';
+  assert(filter.test(endpoint) && filter.test(endpoint + '?query=test'));
+  assert(!filter.test(endpoint.replace('locket-4252a', 'other')));
+  assert(!filter.test(endpoint.replace('firebase:fetch', 'firebase:other')));
+  assert(!filter.test(endpoint + '/other'));
   assert(!content.includes('youtube.request'));
   for (const [, pattern] of content.matchAll(/pattern=([^,\n]+),/g)) new RegExp(pattern);
   const domains = content.match(/^hostname\s*=\s*(.+)$/m)[1].replace('%APPEND% ', '');
-  assert.equal(domains, '*.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, sub.store');
+  assert.equal(domains, '*.googlevideo.com, youtubei.googleapis.com, www.youtube.com, s.youtube.com, -redirector*.googlevideo.com, sub.store, firebaseremoteconfig.googleapis.com');
 }
 assert(configs[0].includes('enable = false'));
 assert(!configs[1].includes('[General]'));
