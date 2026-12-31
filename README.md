@@ -22,4 +22,4 @@ Xem [danh mục tệp, thay đổi và nguồn](leviethung-signed/README.md).
 
 Từ thư mục gốc, chạy `node scripts/check.mjs` với Node.js 20 trở lên. Lệnh kiểm tra cú pháp, đường dẫn có phân biệt hoa thường, bản trùng, cấu hình và SHA-256 của Sub-Store. Không tải mã từ mạng hay cài đặt hồ sơ lên thiết bị.
 
-Liên kết tải trong trang web và hai cấu hình dùng nhánh `dream-cleanup` của `dreammmchaser88/Dream`. Khi chuyển sang một nhánh khác, cập nhật cùng tên nhánh trong ba tệp đó, kể cả URL nhập mô-đun đã mã hóa, rồi chạy lại kiểm tra. Giữ nhánh được tham chiếu cho tới khi các liên kết trên thiết bị đã được cập nhật.
+Liên kết tải trong trang web và hai cấu hình dùng nhánh `main` của `dreammmchaser88/Dream`. Nút mở mô-đun trong Shadowrocket dùng cùng liên kết với nút sao chép.
