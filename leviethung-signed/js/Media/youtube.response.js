@@ -308,7 +308,8 @@
   Mr();
 
   function pr(l) {
-      if (!l) throw new Error("BigInt unavailable, see https:  }
+      if (!l) throw new Error("BigInt unavailable");
+  }
   var hr = /^-?[0-9]+$/,
       Ne = 4294967296,
       Te = 2147483648,
@@ -5002,7 +5003,8 @@
           }
           getJSON(e, t = {}) {
               let n = this.getVal(e);
-              return n ? JSON.parse(n) : t
+              if (!n) return t;
+              try { return JSON.parse(n) ?? t } catch { return t }
           }
           setJSON(e, t) {
               this.setVal(JSON.stringify(e), t)
@@ -5098,7 +5100,10 @@
               t.bodyBytes && (t.body = t.bodyBytes, delete t.bodyBytes), $done(t)
           }
           decodeParams(e) {
-              return typeof $argument == "string" && !$argument.includes("{{{") && Object.assign(e, JSON.parse($argument)), e
+              if (typeof $argument === "string" && $argument.trim() && !$argument.includes("{{{")) {
+                  try { Object.assign(e, JSON.parse($argument)) } catch { /* use defaults */ }
+              }
+              return e
           }
       },
       me = De;
@@ -5192,12 +5197,12 @@
       constructor(e, t) {
           this.name = t, this.msgType = e, this.argument = this.decodeArgument(), w.isDebug = Boolean(this.argument.debug), w.debug(this.name);
           let n = w.getJSON("YouTubeAdvertiseInfo");
-          w.debug(`currentVersion:  ${this.version}`), w.debug(`storedVersion:  ${n.version}`), n?.version === this.version && Object.assign(this, n)
+          w.debug(`currentVersion:  ${this.version}`), w.debug(`storedVersion:  ${n?.version}`), n?.version === this.version && Object.assign(this, n)
       }
       decodeArgument() {
           let e = {
               lyricLang: "off",
-              captionLang: "off",
+              captionLang: "vi",
               blockUpload: !0,
               blockImmersive: !0,
               blockShorts: !1,
@@ -5367,25 +5372,17 @@ ${o[0][b][0]}`
               super(e, t)
           }
           async pure() {
-              return this.removeAd(), this.addPlayAbility(), this.addTranslateCaption(), this.needProcess = !0, this
+              return this.removeAd(), this.addTranslateCaption(), this.needProcess = !0, this
           }
           removeAd() {
               this.message.adPlacements?.length && (this.message.adPlacements.length = 0), this.message.adSlots?.length && (this.message.adSlots.length = 0), delete this.message?.playbackTracking?.pageadViewthroughconversion
-          }
-          addPlayAbility() {
-              let e = this.message?.playabilityStatus?.miniPlayer?.miniPlayerRender;
-              typeof e == "object" && (e.active = !0), typeof this.message.playabilityStatus == "object" && (this.message.playabilityStatus.backgroundPlayer = fe.create({
-                  backgroundPlayerRender: {
-                      active: !0
-                  }
-              }))
           }
           addTranslateCaption() {
               let e = this.argument.captionLang;
               e !== "off" && this.iterate(this.message, "captionTracks", t => {
                   let n = t.captionTracks,
                       i = t.audioTracks;
-                  if (Array.isArray(n)) {
+                  if (Array.isArray(n) && n.length) {
                       let c = {
                               [e]: 2,
                               en: 1
@@ -5397,12 +5394,12 @@ ${o[0][b][0]}`
                               g = c[d.languageCode];
                           g && g > a && (a = g, o = s), d.isTranslatable = !0
                       }
-                      if (a !== 2) {
+                      if (a !== 2 && n[o]?.baseUrl) {
                           let s = pe.create({
-                              baseUrl: n[o].baseUrl + `&tlang=${e}`,
+                              baseUrl: n[o].baseUrl + (n[o].baseUrl.includes("?") ? "&" : "?") + "tlang=" + encodeURIComponent(e),
                               name: {
                                   runs: [{
-                                      text: `@Enhance (${e})`
+                                      text: `Dream (${e})`
                                   }]
                               },
                               vssId: `.${e}`,
@@ -5410,9 +5407,14 @@ ${o[0][b][0]}`
                           });
                           n.push(s)
                       }
-                      if (Array.isArray(i)) {
+                      if ((a === 2 || n[n.length - 1]?.languageCode === e) && Array.isArray(i)) {
                           let s = a === 2 ? o : n.length - 1;
-                          for (let d of i) d.captionTrackIndices?.includes(s) || d.captionTrackIndices.push(s), d.defaultCaptionTrackIndex = s, d.captionsInitialState = 3
+                          for (let d of i) {
+                              if (!Array.isArray(d.captionTrackIndices)) d.captionTrackIndices = [];
+                              if (!d.captionTrackIndices.includes(s)) d.captionTrackIndices.push(s);
+                              d.defaultCaptionTrackIndex = s;
+                              d.captionsInitialState = 3
+                          }
                       }
                   }
                   let r = {
@@ -5469,55 +5471,6 @@ ${o[0][b][0]}`
               }), this
           }
       },
-      Me = class extends G {
-          constructor(e = Lr, t = "Setting") {
-              super(e, t)
-          }
-          async pure() {
-              this.iterate(this.message.settingItems, "categoryId", t => {
-                  if (t.categoryId === 10135) {
-                      let n = ye.create({
-                          settingBooleanRenderer: {
-                              itemId: 0,
-                              enableServiceEndpoint: {
-                                  setClientSettingEndpoint: {
-                                      settingData: {
-                                          clientSettingEnum: {
-                                              item: 151
-                                          },
-                                          boolValue: !0
-                                      }
-                                  }
-                              },
-                              disableServiceEndpoint: {
-                                  setClientSettingEndpoint: {
-                                      settingData: {
-                                          clientSettingEnum: {
-                                              item: 151
-                                          },
-                                          boolValue: !1
-                                      }
-                                  }
-                              }
-                          }
-                      });
-                      t.subSettings.push(n)
-                  }
-              });
-              let e = J.create({
-                  backgroundPlayBackSettingRenderer: {
-                      backgroundPlayback: !0,
-                      download: !0,
-                      downloadQualitySelection: !0,
-                      smartDownload: !0,
-                      icon: {
-                          iconType: 1093
-                      }
-                  }
-              });
-              return this.message.settingItems.push(e), this.needProcess = !0, this
-          }
-      },
       Ve = class extends G {
           player;
           next;
@@ -5536,7 +5489,6 @@ ${o[0][b][0]}`
       ["search", $e],
       ["reel_watch_sequence", Ae],
       ["guide", je],
-      ["get_setting", Me],
       ["get_watch", Ve]
   ]);
 
@@ -5546,7 +5498,8 @@ ${o[0][b][0]}`
       return null
   }
   async function qr() {
-      let l = or(w.request.url);
+      if (!w.request?.url || !(w.response?.bodyBytes instanceof Uint8Array) || !w.response.bodyBytes.length) return w.exit();
+      let l = or(w.request.url.split("?")[0]);
       if (l) {
           let e = w.response.bodyBytes;
           w.timeStart("fromBinary"), l.fromBinary(e), w.timeEnd("fromBinary"), w.timeStart("modify"), await l.pure(), w.timeEnd("modify"), l.done()

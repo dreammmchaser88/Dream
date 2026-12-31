@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <key>PayloadDisplayName</key>
-    <string>Locket Gold 💛 (Zekas Dev)</string>
+    <string>Dream · DNS cho Locket</string>
 
     <key>PayloadDescription</key>
-    <string>Hồ sơ cấu hình VIP chặn thu hồi Locket Gold vĩnh viễn.&#10;@zekas</string>
+    <string>Hồ sơ tùy chọn dùng DNS qua HTTPS của my.ublockdns.com cho thiết bị. Kiểm tra nhà cung cấp trước khi cài đặt.</string>
 
     <key>PayloadIdentifier</key>
     <string>com.zekas.locketgold.profile</string>
@@ -24,7 +24,7 @@
     <integer>1</integer>
 
     <key>PayloadOrganization</key>
-    <string>Zekas Dev</string>
+    <string>dreammmchaser88</string>
 
     <key>PayloadContent</key>
     <array>
@@ -56,10 +56,10 @@
             <string>D9D4521F-75BC-4FC5-BECC-26D26A508150</string>
 
             <key>PayloadDisplayName</key>
-            <string>Locket Gold DNS (Zekas)</string>
+            <string>Dream · DNS</string>
 
             <key>PayloadOrganization</key>
-            <string>Zekas Dev</string>
+            <string>dreammmchaser88</string>
 
             <key>PayloadVersion</key>
             <integer>1</integer>

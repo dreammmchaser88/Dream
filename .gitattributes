@@ -1,0 +1,7 @@
+# Preserve the exact upstream bytes used by the Sub-Store checksums.
+leviethung-signed/vendor/sub-store/*.min.js -text -diff
+*.conf text eol=lf
+*.sgmodule text eol=lf
+*.mobileconfig text eol=lf
+*.html text eol=lf
+*.mjs text eol=lf
