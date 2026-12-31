@@ -8,7 +8,8 @@
   }
 
   function readList(value) {
-    return value === undefined ? [] : JSON.parse(value);
+    if (value === undefined) return [];
+    return typeof value === "string" ? JSON.parse(value) : null;
   }
 
   function merge(entries) {
@@ -315,21 +316,102 @@
       added = true;
     }
     const extraTypes = dynamic.filter(type => types.indexOf(type) < 0);
-    if (added) entries.overlay_items = JSON.stringify(groups);
-    if (extraTypes.length) entries.overlay_dynamic_captions = JSON.stringify(types.concat(extraTypes));
-    return added || extraTypes.length > 0;
+    const changes = {};
+    if (added) changes.overlay_items = JSON.stringify(groups);
+    if (extraTypes.length) changes.overlay_dynamic_captions = JSON.stringify(types.concat(extraTypes));
+    return changes;
+  }
+
+  // The body has already passed JSON.parse. Replace only the two string values
+  // directly under entries. Never serialize camera settings or large IDs again.
+  function patchCatalog(body, entries, changes) {
+    const keys = Object.keys(changes);
+    const found = new Set();
+    const tokens = /"(?:\\.|[^"\\])*"(\s*:)?|[{}\[\]]/g;
+    let depth = 0, inEntries = false, end = -1, cursor = 0, output = "";
+    let token;
+    while ((token = tokens.exec(body)) !== null) {
+      const text = token[0];
+      if (text === "{" || text === "[") {
+        depth++;
+      } else if (text === "}" || text === "]") {
+        if (inEntries && depth === 2) {
+          end = token.index;
+          inEntries = false;
+        }
+        depth--;
+      } else if (token[1] && (depth === 1 || (inEntries && depth === 2))) {
+        const key = JSON.parse(text.slice(0, -1));
+        if (depth === 1 && key === "entries") {
+          if (end !== -1 || inEntries || !/^\s*\{/.test(body.slice(tokens.lastIndex))) return null;
+          inEntries = true;
+        } else if (depth === 2 && keys.indexOf(key) !== -1) {
+          if (found.has(key)) return null;
+          const start = tokens.lastIndex;
+          const value = tokens.exec(body);
+          if (!value || value[1] || value[0][0] !== '"' || body.slice(start, value.index).trim()) return null;
+          found.add(key);
+          output += body.slice(cursor, value.index) + JSON.stringify(changes[key]);
+          cursor = tokens.lastIndex;
+        }
+      }
+    }
+    if (end < cursor) return null;
+    const missing = keys.filter(key => !found.has(key));
+    const insert = missing.map(key => JSON.stringify(key) + ":" + JSON.stringify(changes[key]));
+    const comma = insert.length && Object.keys(entries).length ? "," : "";
+    return output + body.slice(cursor, end) + comma + insert.join(",") + body.slice(end);
+  }
+
+  // Only the optional Locket module opts in. Never emit a URL, identifier,
+  // payload, prompt, filter name, account data, or exception text.
+  function report(status, entries) {
+    try {
+      if (typeof $argument === "undefined" || $argument !== "dream249-check") return;
+      let line = "[Dream 249 L1] " + status;
+      if (entries) {
+        let presets = "unknown", custom = "unknown";
+        try {
+          const camera = JSON.parse(entries.camera_filter_config);
+          if (isObject(camera)) {
+            const lists = [camera.picker_filters, camera.sheet_filters].filter(Array.isArray);
+            if (lists.length) presets = lists.some(list => list.length) ? "listed" : "empty";
+            if (camera.allows_custom_filters === true) custom = "on";
+            if (camera.allows_custom_filters === false) custom = "off";
+          }
+        } catch (_) { /* Unknown schema. */ }
+        line += " presets=" + presets + " custom=" + custom;
+      }
+      console.log(line);
+    } catch (_) { /* Logging must never change the response. */ }
   }
 
   function update(request, response) {
-    if (!request || !response || typeof response.body !== "string") return {};
+    if (!request || !response) return {};
     if (!/^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/namespaces\/firebase:fetch(\?.*)?$/.test(request.url)) return {};
-    const status = response.statusCode || response.status;
-    if (status !== undefined && !/^(?:HTTP\/[\d.]+ )?200(?: |$)/.test(String(status))) return {};
+    const status = response.statusCode === undefined ? response.status : response.statusCode;
+    if (status !== undefined && !/^(?:HTTP\/[\d.]+ )?200(?: |$)/.test(String(status))) {
+      report(/^(?:HTTP\/[\d.]+ )?304(?: |$)/.test(String(status)) ? "no-change" : "http-error");
+      return {};
+    }
+    if (typeof response.body !== "string" || !response.body) {
+      report("no-body");
+      return {};
+    }
     const config = JSON.parse(response.body);
-    if (!isObject(config) || config.error || !isObject(config.entries)) return {};
-    if (config.state !== undefined && config.state !== "UPDATE") return {};
-    if (!merge(config.entries)) return {};
-    return {body: JSON.stringify(config)};
+    if (!isObject(config) || config.error) { report("invalid"); return {}; }
+    if (config.state !== undefined && config.state !== "UPDATE") {
+      report(config.state === "NO_CHANGE" ? "no-change" : "other-state");
+      return {};
+    }
+    if (!isObject(config.entries)) { report("no-entries"); return {}; }
+    const changes = merge(config.entries);
+    if (!changes) { report("invalid-catalog"); return {}; }
+    if (!Object.keys(changes).length) { report("present", config.entries); return {}; }
+    const body = patchCatalog(response.body, config.entries, changes);
+    if (!body) { report("invalid"); return {}; }
+    report("merged", config.entries);
+    return {body: body};
   }
 
   let result = {};
@@ -337,6 +419,7 @@
     result = update($request, $response);
   } catch (_) {
     // Forward malformed or incompatible responses without rewriting them.
+    report("invalid");
   }
   $done(result);
 })();

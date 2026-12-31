@@ -7,7 +7,7 @@ Trang [index.html](index.html) tự chứa giao diện, biểu tượng và hư�
 
 | Thư mục | Nội dung |
 | --- | --- |
-| [Config](Config/) | Cấu hình đầy đủ và mô-đun. Hai tệp dùng chung bộ lọc và nguồn script. |
+| [Config](Config/) | Cấu hình và mô-đun Dream đầy đủ, kèm [mô-đun Locket 249](Config/Dream_Locket_249.sgmodule) dùng riêng. |
 | [vendor/sub-store](vendor/sub-store/) | Ba tệp từ Sub-Store 2.46.2, giấy phép AGPL-3.0, liên kết nguồn và SHA-256. |
 | [js/Media](js/Media/) | Bộ lọc nội dung YouTube. Mã Spotify và SoundCloud được giữ để tham khảo. |
 | [Locket](Locket/) | Bản tùy chỉnh của dự án, hồ sơ DNS và tệp xử lý tiêu đề dùng chung. |
@@ -26,7 +26,7 @@ Các liên kết tải cấu hình, mô-đun, DNS và script đều trỏ về [
 | `js/deleteHeader.js` và `js/Locket/deleteHeader.js` | [Locket/deleteHeader.js](Locket/deleteHeader.js) |
 | `js/Locket_Unlocked.js` | [js/Locket/Locket_Unlocked.js](js/Locket/Locket_Unlocked.js) |
 
-Hai bản `Locket_Unlocked.js` còn lại có nội dung khác nhau. Bản ngắn nằm trong [Locket](Locket/). Dữ liệu của 11 nhóm caption và 18 loại caption động lấy từ bản [js/Locket](js/Locket/). Cả hai cấu hình chỉ gọi [Locket_Captions.js](js/Locket/Locket_Captions.js) cho Locket. Hai bản gốc được giữ để đối chiếu.
+Hai bản `Locket_Unlocked.js` còn lại có nội dung khác nhau. Bản ngắn nằm trong [Locket](Locket/). Dữ liệu của 11 nhóm caption và 18 loại caption động lấy từ bản [js/Locket](js/Locket/). Cả ba tệp Shadowrocket chỉ gọi [Locket_Captions.js](js/Locket/Locket_Captions.js) cho Locket. Hai bản gốc được giữ để đối chiếu.
 
 ## Nguồn và phạm vi sử dụng
 

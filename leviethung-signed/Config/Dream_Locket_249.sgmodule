@@ -1,0 +1,11 @@
+#!name = Dream · Locket 249 · L1
+#!desc = Chỉ thêm caption Locket. Ghi trạng thái cấu hình vào nhật ký cục bộ nếu có hỗ trợ. Dùng riêng, không chạy kèm bản Dream đầy đủ.
+#!author = dreammmchaser88
+# https://github.com/dreammmchaser88/Dream
+# Không thay đổi DNS, IPv6, định tuyến hoặc quyền truy cập. Kế thừa cài đặt HTTPS hiện có.
+
+[Script]
+locket.captions = type=http-response,pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/namespaces\/firebase:fetch(\?.*)?$,requires-body=true,max-size=-1,timeout=10,engine=jsc,argument=dream249-check,script-path=https://raw.githubusercontent.com/dreammmchaser88/Dream/refs/heads/main/leviethung-signed/js/Locket/Locket_Captions.js
+
+[MITM]
+hostname = %APPEND% firebaseremoteconfig.googleapis.com

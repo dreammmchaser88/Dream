@@ -14,6 +14,7 @@ const repo = 'https://github.com/dreammmchaser88/Dream';
 const rawBase = 'https://raw.githubusercontent.com/dreammmchaser88/Dream/refs/heads/';
 const full = 'Config/leviethung_siuuu.conf';
 const moduleFile = 'Config/lvhung_siuuu.sgmodule';
+const locketOnly = 'Config/Dream_Locket_249.sgmodule';
 const profile = 'Locket/LocketGold.mobileconfig';
 const html = read('index.html');
 const configURL = html.match(/id="config" href="([^"]+)"/)?.[1];
@@ -84,6 +85,14 @@ assert(configs[0].includes('enable = false'));
 assert(!configs[1].includes('[General]'));
 assert.deepEqual(configs[0].split('[URL Rewrite]')[1].split('[MITM]')[0],
                  configs[1].split('[URL Rewrite]')[1].split('[MITM]')[0]);
+const isolated = read(locketOnly).split(/\r?\n/).map(line => line.trim())
+  .filter(line => line && !line.startsWith('#'));
+const activeRule = configs[0].split('\n').find(line => line.startsWith('locket.captions = '));
+assert(!activeRule.includes('argument='));
+assert.deepEqual(isolated, [
+  '[Script]', activeRule.replace(',script-path=', ',argument=dream249-check,script-path='),
+  '[MITM]', 'hostname = %APPEND% firebaseremoteconfig.googleapis.com'
+]);
 const links = [...html.matchAll(/\shref="([^"]+)"/g)].map(match => match[1]);
 for (const link of links) {
   if (link.startsWith(raw)) { checkRaw(link); continue; }
@@ -101,7 +110,7 @@ for (const link of links) {
     assert(link.startsWith(blob) && files.has(link.slice(blob.length)), link);
   }
 }
-for (const name of [full, moduleFile, profile]) assert(links.includes(raw + name));
+for (const name of [full, moduleFile, profile, locketOnly]) assert(links.includes(raw + name));
 assert(html.includes('data-copy="config"') && html.includes('data-copy="module"'));
 assert(!html.includes('assets/') && !html.includes('@@') && !html.includes('<script src='));
 const inline = [...html.matchAll(/<script>([\s\S]+?)<\/script>/g)];
@@ -109,4 +118,4 @@ assert.equal(inline.length, 1);
 new vm.Script(inline[0][1], {filename:'index.html'});
 assert(read(profile).includes('com.apple.dnsSettings.managed'));
 console.log('OK · ' + branch + ' · ' + files.size + ' unique files in leviethung-signed · ' + parsed +
-            ' JS + inline HTML · ' + links.length + ' links · 2 configs · 3 Sub-Store checksums');
+            ' JS + inline HTML · ' + links.length + ' links · 2 Dream profiles + Locket only · 3 Sub-Store checksums');

@@ -65,6 +65,7 @@
     details[open] summary::after{content:"−"}
     details p{margin:0 0 10px}
     details a{display:inline-block;margin:0 14px 12px 0;font-size:.93rem}
+    details .buttons a{margin:0}
     footer{flex-wrap:wrap;font-size:.88rem;color:var(--muted);padding:12px 0 40px}
     #notice{position:fixed;z-index:5;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#162342;color:#fff;border-radius:12px;max-width:calc(100vw - 32px);width:max-content;padding:13px 18px;box-shadow:0 6px 20px #25365922}
     #notice:empty{display:none}
@@ -142,6 +143,15 @@
         </ol>
       </section>
       <section class="section">
+        <details>
+          <summary data-en="Locket 249 only · Test camera effects">Chỉ dùng Locket 249 · Kiểm tra hiệu ứng camera</summary>
+          <p data-en="Use this module on a profile with no other Locket rules. It leaves camera settings, routing and DNS unchanged. Use it alone, with your existing HTTPS settings.">Dùng mô-đun này trên cấu hình không có quy tắc Locket khác. Mô-đun giữ nguyên cài đặt camera, định tuyến và DNS. Chỉ dùng riêng với cài đặt HTTPS hiện có.</p>
+          <p data-en="If supported, the local script log shows a Dream 249 L1 status. Test both a preset and Create a Look on a selfie to check image generation.">Nếu ứng dụng hỗ trợ, nhật ký script sẽ có dòng Dream 249 L1. Dòng này chỉ cho biết trạng thái cấu hình. Để kiểm tra AI, hãy thử cả hiệu ứng có sẵn và Tạo diện mạo trên ảnh vừa chụp.</p>
+          <div class="buttons">
+            <button type="button" data-copy="locket-only" data-en="Copy link">Sao chép link</button>
+            <a id="locket-only" href="https://raw.githubusercontent.com/dreammmchaser88/Dream/refs/heads/main/leviethung-signed/Config/Dream_Locket_249.sgmodule" target="_blank" rel="noopener" data-en="View Locket module ↗">Xem mô-đun Locket ↗</a>
+          </div>
+        </details>
         <details>
           <summary data-en="Included scripts">Các script được sử dụng</summary>
           <p data-en="Both files include three Sub-Store 2.46.2 scripts, the YouTube filter with Vietnamese subtitles and 249 Locket overlays and captions in 11 groups. The caption script leaves AI camera effects unchanged.">Cả hai tệp dùng ba script Sub-Store 2.46.2, bộ lọc YouTube hỗ trợ phụ đề tiếng Việt và 249 overlay cùng caption Locket trong 11 nhóm. Script caption giữ nguyên hiệu ứng AI của camera.</p>
